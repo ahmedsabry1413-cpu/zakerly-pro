@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ذاكرلي برو | المطور: أحمد صبري</title>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- PDF.js for local offline text extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+          colors: {
+            obsidian: '#0C0F14',
+            charcoal: '#141922',
+            copper: '#FB923C',
+            amberBrand: '#F59E0B',
+            mintMastery: '#34D399',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-base: #0C0F14;
+      --bg-secondary: #141922;
+      --glass-bg: rgba(255, 255, 255, 0.045);
+      --glass-border: rgba(251, 146, 60, 0.18);
+      --glass-border-hover: rgba(245, 158, 11, 0.45);
+    }
+
+    * { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+
+    body {
+      background: linear-gradient(160deg, var(--bg-base) 0%, #10141D 55%, var(--bg-secondary) 100%);
+      color: #F8FAFC;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Warm Animated Aurora Backdrop */
+    .aurora-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .aurora-orb {
+      position: absolute; border-radius: 9999px; filter: blur(92px); opacity: 0.34;
+      animation: warmFloat 19s ease-in-out infinite alternate; will-change: transform;
+    }
+    .orb-1 { width: 350px; height: 350px; top: -90px; right: -80px; background: radial-gradient(circle, rgba(251, 146, 60, 0.48) 0%, rgba(245, 158, 11, 0.08) 72%); animation-duration: 17s; }
+    .orb-2 { width: 320px; height: 320px; top: 38%; left: -120px; background: radial-gradient(circle, rgba(245, 158, 11, 0.32) 0%, rgba(120, 53, 15, 0.08) 72%); animation-duration: 22s; animation-delay: -6s; }
+    .orb-3 { width: 290px; height: 290px; bottom: 8%; right: -100px; background: radial-gradient(circle, rgba(52, 211, 153, 0.18) 0%, rgba(15, 23, 42, 0.05) 72%); animation-duration: 20s; animation-delay: -10s; }
+    body.no-anim .aurora-orb { animation: none !important; }
+
+    @keyframes warmFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-24px, 28px) scale(1.1); }
+      100% { transform: translate(20px, -22px) scale(0.95); }
+    }
+
+    /* Bento Glass Cards */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .glass-card-interactive:hover { border-color: var(--glass-border-hover); background: rgba(255, 255, 255, 0.075); }
+    .glass-card-interactive:active { transform: scale(0.985); }
+
+    .glass-nav {
+      background: rgba(12, 15, 20, 0.92);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(251, 146, 60, 0.25);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+    }
+
+    .copper-glow { box-shadow: 0 10px 26px -8px rgba(251, 146, 60, 0.48); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-pane { display: none; animation: fadeUp 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    .tab-pane.active { display: block; }
+    .modal-sheet { animation: fadeUp 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    .progress-ring-circle { transition: stroke-dashoffset 0.5s ease; transform: rotate(-90deg); transform-origin: 50% 50%; }
+
+    /* Flashcard 3D Flip */
+    .flashcard-box { perspective: 900px; }
+    .flashcard-inner { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d; position: relative; }
+    .flashcard-inner.flipped { transform: rotateY(180deg); }
+    .flashcard-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .flashcard-back { transform: rotateY(180deg); position: absolute; inset: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Warm Aurora Backdrop -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[150] hidden px-4 py-2.5 rounded-2xl bg-gradient-to-l from-amber-400 to-orange-400 text-slate-950 text-xs font-black shadow-xl whitespace-nowrap max-w-[92vw] truncate"></div>
+
+  <!-- Hidden File Inputs -->
+  <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" onchange="handleImportBackup(event)" />
+  <input id="directBookPdfInput" type="file" accept=".pdf,application/pdf" class="hidden" onchange="handleLocalBookUpload(event)" />
+
+  <!-- ==================== ONBOARDING (3 STEPS, EMPTY NAME) ==================== -->
+  <div id="onboardingScreen" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-[#0C0F14]/95 backdrop-blur-xl overflow-y-auto">
+    <div class="w-full max-w-[430px] glass-card rounded-[28px] p-6 shadow-2xl border border-amber-400/25 modal-sheet my-auto">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shadow-lg">
+            <i class="fa-solid fa-graduation-cap text-lg"></i>
+          </div>
+          <div>
+            <h1 class="text-base font-black text-white">ذاكرلي برو</h1>
+            <p class="text-[10px] font-bold text-amber-400 flex items-center gap-1">
+              <i class="fa-solid fa-circle-check"></i> المطور: أحمد صبري
+            </p>
+          </div>
+        </div>
+        <span id="onboardStepBadge" class="px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300 text-[10px] font-bold border border-amber-400/25">خطوة 1 من 3</span>
+      </div>
+
+      <!-- Step 1: Empty Name Input -->
+      <div id="onboardStep1" class="space-y-4">
+        <div>
+          <h2 class="text-lg font-black text-white">أهلاً بك يا بطل!</h2>
+          <p class="text-xs text-slate-400 mt-1">سجّل اسمك لتجهيز مسارك في البكالوريا المصرية وكتبك الأربعة.</p>
+        </div>
+        <div>
+          <label for="onboardNameInput" class="block text-xs font-bold text-amber-300 mb-1.5">الاسم</label>
+          <input id="onboardNameInput" type="text" placeholder="اكتب اسمك هنا" autocomplete="off"
+            class="w-full px-4 py-3 rounded-2xl bg-white/5 border border-amber-400/25 text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/30" />
+        </div>
+        <button onclick="nextOnboardStep(2)" class="w-full py-3 rounded-2xl bg-gradient-to-l from-amber-400 to-orange-500 text-slate-950 text-sm font-black copper-glow hover:brightness-110 transition">
+          التالي: اختيار المسار ←
+        </button>
+      </div>
+
+      <!-- Step 2: Track Selection -->
+      <div id="onboardStep2" class="hidden space-y-4">
+        <div>
+          <h2 class="text-lg font-black text-white">اختر مسارك الدراسي</h2>
+          <p class="text-xs text-slate-400 mt-1">المواد الأساسية (العربي، التاريخ، الإنجليزي) مضافة تلقائيًا لكل المسارات.</p>
+        </div>
+        <div id="trackOptions" class="space-y-2.5"></div>
+        <div class="flex gap-2">
+          <button onclick="nextOnboardStep(1)" class="px-4 py-3 rounded-2xl glass-card text-xs font-bold text-slate-300">رجوع</button>
+          <button onclick="nextOnboardStep(3)" class="flex-1 py-3 rounded-2xl bg-gradient-to-l from-amber-400 to-orange-500 text-slate-950 text-sm font-black copper-glow">التالي: مادة التخصص ←</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Specialization Selection -->
+      <div id="onboardStep3" class="hidden space-y-4">
+        <div>
+          <h2 class="text-lg font-black text-white">اختر مادة التخصص</h2>
+          <p id="specSubtitle" class="text-xs text-slate-400 mt-1">اختر مادة تخصص واحدة داخل مسارك.</p>
+        </div>
+        <div id="specOptionsGrid" class="grid grid-cols-2 gap-3"></div>
+        <div class="p-3.5 rounded-2xl bg-white/5 border border-amber-400/20 space-y-2">
+          <p class="text-[11px] font-bold text-amber-300">موادك الأربعة داخل التطبيق:</p>
+          <div id="finalSubjectsPreview" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="nextOnboardStep(2)" class="px-4 py-3 rounded-2xl glass-card text-xs font-bold text-slate-300">رجوع</button>
+          <button onclick="finishOnboarding()" class="flex-1 py-3 rounded-2xl bg-gradient-to-l from-amber-400 to-orange-500 text-slate-950 text-sm font-black copper-glow">ابدأ رحلة التفوق 🚀</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP CONTAINER ==================== -->
+  <div id="appContainer" class="relative z-10 mx-auto w-full max-w-[460px] min-h-screen flex flex-col pb-28">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 px-4 pt-3.5 pb-2.5 backdrop-blur-md bg-[#0C0F14]/82 border-b border-amber-400/15">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <button onclick="switchTab('profile')" class="relative w-10 h-10 rounded-full bg-amber-400/15 border border-amber-400/45 flex items-center justify-center text-amber-300 shrink-0">
+            <i class="fa-regular fa-user text-base"></i>
+            <span class="absolute -bottom-0.5 -left-0.5 w-4 h-4 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-[9px] shadow">
+              <i class="fa-solid fa-check"></i>
+            </span>
+          </button>
+          <div>
+            <h1 class="text-base font-black text-white leading-tight">ذاكرلي برو</h1>
+            <p class="text-[10px] font-bold text-amber-400 flex items-center gap-1">
+              <i class="fa-solid fa-circle-check text-[9px]"></i>
+              المطور: أحمد صبري
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openFlashcardsModal()" title="البطاقات التعليمية" class="w-9 h-9 rounded-full glass-card glass-card-interactive flex items-center justify-center text-amber-300">
+            <i class="fa-solid fa-layer-group text-xs"></i>
+          </button>
+          <button onclick="openMistakesModal()" title="بنك الأخطاء" class="relative w-9 h-9 rounded-full glass-card glass-card-interactive flex items-center justify-center text-rose-300">
+            <i class="fa-solid fa-rotate-left text-xs"></i>
+            <span id="headerMistakesDot" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 pt-3.5 space-y-4">
+
+      <!-- ==================== TAB 1: HOME (Bento Layout) ==================== -->
+      <section id="tab-home" class="tab-pane active space-y-4">
+
+        <!-- Bento Top: Countdown Ring + Greeting -->
+        <div class="grid grid-cols-12 gap-2.5">
+          <div class="col-span-7 glass-card rounded-[24px] p-4 flex items-center gap-3">
+            <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
+              <svg class="w-14 h-14" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="5.5" />
+                <circle id="goalRingCircle" class="progress-ring-circle" cx="32" cy="32" r="26" fill="none" stroke="#FB923C" stroke-width="5.5" stroke-linecap="round"
+                  stroke-dasharray="163.36" stroke-dashoffset="163.36" />
+              </svg>
+              <span id="goalRingText" class="absolute text-[11px] font-black text-amber-300">0%</span>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold text-slate-400">عداد الامتحانات</p>
+              <p id="examDaysText" class="text-xs font-black text-white truncate">باقي 42 يومًا</p>
+              <button onclick="openModal('examModal')" class="text-[10px] font-bold text-amber-400 hover:underline mt-0.5">ضبط الميعاد ←</button>
+            </div>
+          </div>
+
+          <div class="col-span-5 rounded-[24px] p-4 bg-gradient-to-br from-amber-500/20 to-orange-600/10 border border-amber-400/35 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 text-[9px] font-black"><i class="fa-solid fa-fire ml-0.5"></i><span id="homeStreak">7</span>ي</span>
+              <i class="fa-solid fa-sparkles text-amber-300 text-xs"></i>
+            </div>
+            <div>
+              <p id="greetingTitle" class="text-xs font-black text-white truncate">أهلاً بك!</p>
+              <p id="greetingSubtitle" class="text-[9px] text-amber-200/85 truncate"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bento Hero: Offline Book Exam & Summary Banner -->
+        <div class="rounded-[24px] p-4 bg-gradient-to-l from-orange-500/20 via-amber-500/10 to-transparent border border-amber-400/35 flex items-center justify-between gap-3">
+          <div class="space-y-1">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[9px] font-black">
+              <i class="fa-solid fa-file-pdf"></i> PDF أوفلاين + تلخيص محلي
+            </span>
+            <h2 class="text-sm font-black text-white">اختبارات وتلخيص من كتبك</h2>
+            <p class="text-[10px] text-slate-300">كتب الترم الأول الجاهزة مدمجة تلقائيًا، والباقي ارفعه من جهازك.</p>
+          </div>
+          <button onclick="openDownloadBooksModal()" class="px-3.5 py-2.5 rounded-2xl bg-gradient-to-l from-amber-400 to-orange-500 text-slate-950 text-xs font-black copper-glow shrink-0">
+            حمّل الكتب
+          </button>
+        </div>
+
+        <!-- Quick Tools Row -->
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="openMistakesModal()" class="glass-card glass-card-interactive rounded-2xl p-2.5 text-center space-y-1 relative">
+            <span id="homeMistakesBadge" class="absolute top-1.5 left-1.5 px-1.5 rounded-full bg-rose-500/25 text-rose-300 text-[9px] font-black">0</span>
+            <i class="fa-solid fa-circle-exclamation text-rose-400 text-base"></i>
+            <p class="text-[10px] font-extrabold text-white">أخطائي</p>
+          </button>
+          <button onclick="switchTab('arena')" class="glass-card glass-card-interactive rounded-2xl p-2.5 text-center space-y-1">
+            <i class="fa-solid fa-users-viewfinder text-amber-400 text-base"></i>
+            <p class="text-[10px] font-extrabold text-white">تحدي ثنائي</p>
+          </button>
+          <button onclick="openPlannerModal()" class="glass-card glass-card-interactive rounded-2xl p-2.5 text-center space-y-1">
+            <i class="fa-solid fa-calendar-check text-sky-400 text-base"></i>
+            <p class="text-[10px] font-extrabold text-white">جدولي</p>
+          </button>
+          <button onclick="openModal('timerModal')" class="glass-card glass-card-interactive rounded-2xl p-2.5 text-center space-y-1">
+            <i class="fa-solid fa-stopwatch text-emerald-400 text-base"></i>
+            <p class="text-[10px] font-extrabold text-white">بومودورو</p>
+          </button>
+        </div>
+
+        <!-- Daily Tasks -->
+        <div class="glass-card rounded-[24px] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-white flex items-center gap-2">
+              <i class="fa-regular fa-circle-check text-emerald-400"></i> مهام اليوم
+            </h3>
+            <button onclick="openModal('taskModal')" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-[11px] font-black copper-glow">+ مهمة</button>
+          </div>
+          <div id="homeTasksList" class="space-y-2"></div>
+        </div>
+
+        <!-- BENTO SECTION: كتب منهجك (4 مواد) — Replaces old "منهجي والدروس" -->
+        <div class="glass-card rounded-[24px] p-4 space-y-3 border border-amber-400/25">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-black text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-book-bookmark text-amber-400"></i> كتب منهجك (4 مواد)
+              </h3>
+              <p id="homeBooksSubtitle" class="text-[10px] text-slate-400">جاري فحص الكتب المتوفرة أوفلاين...</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openAvailableBooksModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 text-[10px] font-black">
+                الكتب المتوفرة
+              </button>
+              <button onclick="openDownloadBooksModal()" class="px-3 py-1.5 rounded-xl bg-gradient-to-l from-amber-400 to-orange-500 text-slate-950 text-[11px] font-black copper-glow">
+                حمّل الكتب
+              </button>
+            </div>
+          </div>
+
+          <!-- Term Switcher -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-black/35 border border-amber-400/15">
+            <button id="homeTermBtn1" onclick="setActiveTerm('term1')" class="py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 transition">الترم الأول</button>
+            <button id="homeTermBtn2" onclick="setActiveTerm('term2')" class="py-1.5 rounded-xl text-xs font-bold text-slate-300 transition">الترم الثاني</button>
+          </div>
+
+          <!-- Available Books Summary Bar -->
+          <button onclick="openAvailableBooksModal()" class="w-full p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-amber-400/15 flex items-center justify-between text-right transition">
+            <span id="homeAvailableSummaryText" class="text-[11px] font-bold text-emerald-300">
+              <i class="fa-solid fa-circle-check ml-1"></i> الكتب المتوفرة: 0 / 4
+            </span>
+            <span class="text-[10px] font-bold text-amber-300">عرض الكل ←</span>
+          </button>
+
+          <!-- 2x2 Grid for ONLY the user's 4 subjects -->
+          <div id="homeBooksGrid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <p class="text-center text-[10px] font-bold text-slate-500 pt-1">
+          ذاكرلي برو • <span class="text-amber-400">المطور: أحمد صبري</span>
+        </p>
+      </section>
+
+      <!-- ==================== TAB 2: BOOKS & OFFLINE STORAGE (الكتب) ==================== -->
+      <section id="tab-books" class="tab-pane space-y-4">
+        <div class="glass-card rounded-[24px] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-black text-white">مكتبة كتب البكالوريا أوفلاين</h2>
+              <p class="text-[11px] text-slate-400">كتب الترم الأول المدمجة جاهزة تلقائيًا، ويمكنك رفع أي كتاب PDF.</p>
+            </div>
+            <button onclick="openDownloadBooksModal()" class="px-3 py-2 rounded-xl bg-gradient-to-l from-amber-400 to-orange-500 text-slate-950 text-xs font-black copper-glow shrink-0">
+              <i class="fa-solid fa-download ml-1"></i> حمّل الكتب
+            </button>
+          </div>
+
+          <!-- Term Switcher -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-black/35 border border-amber-400/15">
+            <button id="booksTermBtn1" onclick="setActiveTerm('term1')" class="py-2 rounded-xl text-xs font-black bg-amber-400 text-slate-950 transition">الترم الأول</button>
+            <button id="booksTermBtn2" onclick="setActiveTerm('term2')" class="py-2 rounded-xl text-xs font-bold text-slate-300 transition">الترم الثاني</button>
+          </div>
+
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-black/30 border border-amber-400/15 text-xs">
+            <span class="text-slate-300 font-bold"><i class="fa-solid fa-hard-drive text-amber-400 ml-1.5"></i>المساحة المستخدمة للكتب:</span>
+            <span id="booksTabStorageUsed" class="font-black text-emerald-300">0 MB</span>
+          </div>
+
+          <div id="booksTabList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Bundled APK Assets Note -->
+        <div class="glass-card rounded-[24px] p-4 space-y-2">
+          <h3 class="text-xs font-black text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-box-open text-amber-400"></i> نظام الكتب المدمجة في APK
+          </h3>
+          <p class="text-[10px] text-slate-300 leading-relaxed">
+            عند بناء ملف الـ APK، ضع ملفات الترم الأول في المسارات التالية ليتم استيرادها تلقائيًا عند أول تشغيل:
+          </p>
+          <div class="text-[10px] font-mono text-amber-200 bg-black/35 p-2.5 rounded-xl space-y-1">
+            <div>العربي (ترم 1): assets/books/arabic-t1.pdf</div>
+            <div>الإنجليزي (ترم 1): assets/books/english-t1.pdf</div>
+            <div>التاريخ (ترم 1): assets/books/history-t1.pdf</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: DUO CHALLENGE ARENA (التحدي) ==================== -->
+      <section id="tab-arena" class="tab-pane space-y-4">
+        <div class="glass-card rounded-[24px] p-4">
+          <h2 class="text-base font-black text-white flex items-center gap-2">
+            <i class="fa-solid fa-trophy text-amber-400"></i> غرفة المذاكرة والتحدي الثنائي
+          </h2>
+          <p class="text-[11px] text-slate-400 mt-1">الأسئلة تُسحب من اختبارات كتبك المخزّنة وبنك أخطائك، أو عبر كود تحدي.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl glass-card">
+          <button id="modeBtnLocal" onclick="switchArenaMode('local')" class="py-2 rounded-xl text-xs font-black bg-amber-400 text-slate-950 transition">تحدي لاعبين</button>
+          <button id="modeBtnCode" onclick="switchArenaMode('code')" class="py-2 rounded-xl text-xs font-bold text-slate-300 transition">كود التحدي</button>
+        </div>
+
+        <div id="arenaLocalSetup" class="glass-card rounded-[24px] p-4 space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="p1NameInput" type="text" placeholder="اسم اللاعب 1" class="px-3 py-2 rounded-xl bg-white/5 border border-amber-400/25 text-xs font-bold text-white" />
+            <input id="p2NameInput" type="text" placeholder="اسم اللاعب 2" class="px-3 py-2 rounded-xl bg-white/5 border border-amber-400/25 text-xs font-bold text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <select id="arenaSubjectSelect" class="px-3 py-2 rounded-xl bg-[#0C0F14] border border-amber-400/25 text-xs font-bold text-amber-200"></select>
+            <select id="arenaCountSelect" class="px-3 py-2 rounded-xl bg-[#0C0F14] border border-amber-400/25 text-xs font-bold text-orange-300">
+              <option value="3">3 أسئلة لكل لاعب</option>
+              <option value="5">5 أسئلة لكل لاعب</option>
+            </select>
+          </div>
+          <p id="arenaPoolNotice" class="text-[10px] text-amber-200/80"></p>
+          <button onclick="startDualChallenge()" class="w-full py-3 rounded-2xl bg-gradient-to-l from-amber-400 to-orange-500 text-slate-950 text-xs font-black copper-glow">ابدأ التحدي (15ث للسؤال) ⚔️</button>
+        </div>
+
+        <div id="arenaActiveStage" class="hidden glass-card rounded-[24px] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="px-2.5 py-1 rounded-xl bg-emerald-400/15 text-[11px] font-black text-emerald-300"><span id="scoreP1Label">ل1</span>: <span id="scoreP1Val">0</span></div>
+            <div class="px-2.5 py-1 rounded-xl bg-amber-400/20 text-xs font-black text-amber-300"><i class="fa-solid fa-clock ml-1"></i><span id="arenaTimerVal">15</span>ث</div>
+            <div class="px-2.5 py-1 rounded-xl bg-sky-400/15 text-[11px] font-black text-sky-300"><span id="scoreP2Label">ل2</span>: <span id="scoreP2Val">0</span></div>
+          </div>
+          <div class="p-3 rounded-2xl bg-white/5 border border-amber-400/20 space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="arenaTurnBadge" class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">دور</span>
+              <span id="arenaQMeta" class="text-[10px] font-bold text-amber-300"></span>
+            </div>
+            <p id="arenaQText" class="text-sm font-black text-white leading-relaxed"></p>
+            <div id="arenaOptions" class="space-y-2 pt-1"></div>
+          </div>
+        </div>
+
+        <div id="arenaWinnerScreen" class="hidden glass-card rounded-[24px] p-5 text-center space-y-3 border border-amber-400/40">
+          <p class="text-4xl">🏆</p>
+          <h3 id="winnerHeadline" class="text-lg font-black text-amber-300"></h3>
+          <div id="winnerComparison" class="grid grid-cols-2 gap-2.5"></div>
+          <button onclick="resetArena()" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">تحدي جديد</button>
+        </div>
+
+        <div id="arenaCodeSection" class="hidden space-y-3">
+          <div class="glass-card rounded-[24px] p-4 space-y-3">
+            <h3 class="text-xs font-black text-white">توليد كود تحدي لمشاركته على واتساب</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="codeSubjectSelect" class="px-3 py-2 rounded-xl bg-[#0C0F14] border border-amber-400/25 text-xs font-bold text-amber-200"></select>
+              <button onclick="generateChallengeCode()" class="py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">توليد الكود</button>
+            </div>
+            <div id="generatedCodeBox" class="hidden space-y-2">
+              <textarea id="generatedCodeText" rows="2" readonly class="w-full p-2.5 rounded-xl bg-black/35 border border-amber-400/25 text-[10px] text-amber-300 font-mono"></textarea>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="copyChallengeCode()" class="py-2 rounded-xl bg-white/10 text-xs font-bold text-white"><i class="fa-regular fa-copy ml-1"></i>نسخ</button>
+                <a id="whatsappShareLink" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp"></i> واتساب</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-[24px] p-4 space-y-2.5">
+            <h3 class="text-xs font-black text-white">العب تحدي من كود صديق</h3>
+            <textarea id="pasteCodeInput" rows="2" placeholder="الصق كود التحدي هنا..." class="w-full p-2.5 rounded-xl bg-white/5 border border-amber-400/25 text-[11px] text-white"></textarea>
+            <button onclick="playImportedChallengeCode()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 text-xs font-black">بدء تحدي الكود 🚀</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: PROFILE (حسابي - Clean, No Gemini Key) ==================== -->
+      <section id="tab-profile" class="tab-pane space-y-4">
+        <div class="glass-card rounded-[24px] p-5 text-center">
+          <div id="profileAvatarLetter" class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-3xl font-black shadow-xl">أ</div>
+          <h2 id="profileNameDisplay" class="text-lg font-black text-white mt-3">طالب</h2>
+          <p id="profileTrackDisplay" class="text-xs font-bold text-amber-300 mt-0.5"></p>
+          <p id="profileSpecDisplay" class="text-[11px] font-bold text-emerald-300 mt-1"></p>
+          <div id="profileSubjectsTags" class="flex flex-wrap justify-center gap-1.5 mt-3"></div>
+        </div>
+
+        <!-- Storage Usage & Clear IndexedDB Books -->
+        <div class="glass-card rounded-[24px] p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-black text-white"><i class="fa-solid fa-database text-emerald-400 ml-1.5"></i>مساحة الكتب الأوفلاين</h3>
+            <span id="profileStorageUsed" class="text-xs font-black text-emerald-300">0 MB</span>
+          </div>
+          <button onclick="reseedBundledBooks()" class="w-full py-2 rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold">إعادة مزامنة الكتب المدمجة للترم الأول</button>
+          <button onclick="clearAllIndexedDbBooks()" class="w-full py-2 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 text-[11px] font-bold">حذف جميع الكتب المخزّنة أوفلاين</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="openOnboarding(true)" class="glass-card glass-card-interactive rounded-2xl p-3.5 text-right space-y-1">
+            <i class="fa-solid fa-user-pen text-amber-400 text-base"></i>
+            <p class="text-xs font-black text-white">تعديل البيانات</p>
+            <p class="text-[10px] text-slate-400">الاسم، المسار، والتخصص</p>
+          </button>
+          <button onclick="toggleAnimations()" class="glass-card glass-card-interactive rounded-2xl p-3.5 text-right space-y-1">
+            <i class="fa-solid fa-wand-sparkles text-orange-400 text-base"></i>
+            <p class="text-xs font-black text-white">تأثير الخلفية</p>
+            <p id="animStatusText" class="text-[10px] text-slate-400">متحركة (مفعّلة)</p>
+          </button>
+        </div>
+
+        <!-- Backup -->
+        <div class="glass-card rounded-[24px] p-4 space-y-2.5">
+          <h3 class="text-xs font-black text-white flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-down text-amber-400"></i> النسخ الاحتياطي</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportFullBackup()" class="py-2 rounded-xl bg-amber-400/20 border border-amber-400/35 text-amber-300 text-[11px] font-bold">تصدير نسخة JSON</button>
+            <button onclick="document.getElementById('importBackupInput').click()" class="py-2 rounded-xl bg-sky-400/20 border border-sky-400/35 text-sky-200 text-[11px] font-bold">استعادة نسخة</button>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-[24px] divide-y divide-amber-400/10 overflow-hidden">
+          <button onclick="openModal('privacyModal')" class="w-full p-3.5 flex items-center justify-between hover:bg-white/5">
+            <span class="text-xs font-black text-white"><i class="fa-solid fa-shield-halved text-amber-400 ml-2"></i>سياسة الخصوصية</span>
+            <i class="fa-solid fa-chevron-left text-xs text-slate-500"></i>
+          </button>
+          <button onclick="openModal('aboutModal')" class="w-full p-3.5 flex items-center justify-between hover:bg-white/5">
+            <span class="text-xs font-black text-white"><i class="fa-solid fa-circle-info text-emerald-400 ml-2"></i>عن التطبيق • المطور: أحمد صبري</span>
+            <i class="fa-solid fa-chevron-left text-xs text-slate-500"></i>
+          </button>
+        </div>
+
+        <div class="rounded-[24px] p-4 bg-rose-950/35 border border-rose-500/35 space-y-2">
+          <p class="text-xs font-black text-rose-400"><i class="fa-solid fa-triangle-exclamation ml-1"></i> منطقة الخطر</p>
+          <button onclick="openModal('resetConfirmModal')" class="w-full py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-black">حذف البيانات وإعادة الضبط</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Fixed Bottom Nav (4 Tabs) -->
+    <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-[436px] glass-nav rounded-[24px] p-1.5">
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn active flex flex-col items-center py-2 rounded-[18px] transition">
+          <i class="fa-solid fa-house text-base mb-0.5"></i>
+          <span class="text-[10px] font-bold">الرئيسية</span>
+        </button>
+        <button onclick="switchTab('books')" data-tab="books" class="nav-btn flex flex-col items-center py-2 rounded-[18px] transition">
+          <i class="fa-solid fa-book-open text-base mb-0.5"></i>
+          <span class="text-[10px] font-bold">الكتب</span>
+        </button>
+        <button onclick="switchTab('arena')" data-tab="arena" class="nav-btn flex flex-col items-center py-2 rounded-[18px] transition">
+          <i class="fa-solid fa-trophy text-base mb-0.5"></i>
+          <span class="text-[10px] font-bold">التحدي</span>
+        </button>
+        <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn flex flex-col items-center py-2 rounded-[18px] transition">
+          <i class="fa-regular fa-user text-base mb-0.5"></i>
+          <span class="text-[10px] font-bold">حسابي</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Available Books Modal (الكتب المتوفرة) -->
+  <div id="availableBooksModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[440px] glass-card bg-[#141922]/98 rounded-[26px] p-5 modal-sheet max-h-[86vh] flex flex-col gap-3 border border-emerald-400/30">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black text-white"><i class="fa-solid fa-circle-check text-emerald-400 ml-1"></i> الكتب المتوفرة أوفلاين</h3>
+          <p id="availableModalTermLabel" class="text-[10px] text-slate-400">الترم الأول</p>
+        </div>
+        <button onclick="closeModal('availableBooksModal')" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="availableBooksList" class="flex-1 overflow-y-auto no-scrollbar space-y-2"></div>
+      <button onclick="closeModal('availableBooksModal'); openDownloadBooksModal();" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">إدارة التحميل والرفع</button>
+    </div>
+  </div>
+
+  <!-- 2. Download / Sync Books Modal (Checkboxes + Select All + Progress) -->
+  <div id="downloadBooksModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[440px] glass-card bg-[#141922]/98 rounded-[26px] p-5 modal-sheet max-h-[88vh] flex flex-col gap-3 border border-amber-400/30">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black text-white"><i class="fa-solid fa-cloud-arrow-down text-amber-400 ml-1"></i> تحميل ومزامنة كتب منهجك</h3>
+          <p id="downloadModalTermSubtitle" class="text-[10px] text-slate-400">اختر المواد للتحميل من الأصول المدمجة أو ارفع PDF من جهازك.</p>
+        </div>
+        <button onclick="closeModal('downloadBooksModal')" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <label class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-amber-400/20 cursor-pointer">
+        <span class="text-xs font-black text-amber-300">تحديد الكل (4 مواد)</span>
+        <input id="selectAllBooksCheckbox" type="checkbox" checked onchange="toggleSelectAllBooks(this.checked)" class="w-4 h-4 accent-amber-400" />
+      </label>
+
+      <div id="downloadChecklistContainer" class="flex-1 overflow-y-auto no-scrollbar space-y-2"></div>
+
+      <button id="startBatchDownloadBtn" onclick="startSelectedBooksDownload()" class="w-full py-3 rounded-2xl bg-gradient-to-l from-amber-400 to-orange-500 text-slate-950 text-xs font-black copper-glow">
+        بدء التحميل والتخزين أوفلاين
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. In-App PDF Reader Modal -->
+  <div id="pdfViewerModal" class="fixed inset-0 z-50 hidden flex-col bg-[#0C0F14]/98 backdrop-blur-md">
+    <div class="p-3.5 border-b border-amber-400/20 flex items-center justify-between gap-2 bg-[#141922]">
+      <div class="min-w-0">
+        <h3 id="pdfViewerTitle" class="text-sm font-black text-white truncate">قارئ الكتاب</h3>
+        <p id="pdfViewerMeta" class="text-[10px] text-emerald-300 font-bold">مخزّن أوفلاين على الجهاز</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openExamFromCurrentViewerBook()" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-[11px] font-black">اختبر منه</button>
+        <button onclick="closePdfViewer()" class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <iframe id="pdfViewerFrame" class="flex-1 w-full bg-slate-900" title="PDF Reader"></iframe>
+  </div>
+
+  <!-- 4. Exam & Local Summary Generator From Stored Book -->
+  <div id="bookExamSetupModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[420px] glass-card bg-[#141922]/98 rounded-[26px] p-5 modal-sheet space-y-3 border border-amber-400/30 max-h-[88vh] overflow-y-auto no-scrollbar">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="bookExamSubjectTitle" class="text-sm font-black text-white">اختبار وتلخيص من الكتاب</h3>
+          <p id="bookExamPagesInfo" class="text-[10px] text-slate-400">اختر نطاق الصفحات لاستخراج النص محليًا.</p>
+        </div>
+        <button onclick="closeModal('bookExamSetupModal')" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[10px] font-bold text-amber-300 mb-1">من صفحة</label>
+          <input id="examPageFrom" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-xl bg-white/5 border border-amber-400/25 text-xs font-bold text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-amber-300 mb-1">إلى صفحة</label>
+          <input id="examPageTo" type="number" min="1" value="5" class="w-full px-3 py-2 rounded-xl bg-white/5 border border-amber-400/25 text-xs font-bold text-white" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="generateLocalSummaryFromBook()" class="py-2.5 rounded-xl bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 text-xs font-black">
+          <i class="fa-solid fa-align-right ml-1"></i> تلخيص محلي
+        </button>
+        <button id="generateBookQuizBtn" onclick="extractAndGenerateBookQuiz()" class="py-2.5 rounded-xl bg-gradient-to-l from-amber-400 to-orange-500 text-slate-950 text-xs font-black copper-glow">
+          <i class="fa-solid fa-wand-magic-sparkles ml-1"></i> توليد اختبار
+        </button>
+      </div>
+      <div id="localBookSummaryBox" class="hidden p-3 rounded-2xl bg-black/35 border border-emerald-400/25 space-y-1.5">
+        <p class="text-[10px] font-black text-emerald-300">ملخص مستخرج محليًا (أوفلاين):</p>
+        <p id="localBookSummaryText" class="text-xs text-slate-200 leading-relaxed whitespace-pre-line"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Flashcards Modal -->
+  <div id="flashcardsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[420px] glass-card bg-[#141922]/95 rounded-[26px] p-5 modal-sheet space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-white"><i class="fa-solid fa-layer-group text-amber-400 ml-1"></i> البطاقات التعليمية</h3>
+        <button onclick="closeModal('flashcardsModal')" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="flashcard-box">
+        <div id="flashcardInner" onclick="this.classList.toggle('flipped')" class="flashcard-inner cursor-pointer">
+          <div class="flashcard-face p-6 rounded-2xl bg-white/5 border border-amber-400/30 min-h-[150px] flex flex-col items-center justify-center text-center">
+            <span id="fcSubject" class="text-[10px] font-bold text-amber-300 mb-2"></span>
+            <p id="fcFront" class="text-sm font-black text-white"></p>
+            <span class="text-[10px] text-slate-400 mt-3">اضغط لقلب البطاقة</span>
+          </div>
+          <div class="flashcard-back p-6 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 flex flex-col items-center justify-center text-center">
+            <span class="text-[10px] font-bold text-emerald-300 mb-1">الإجابة</span>
+            <p id="fcBack" class="text-sm font-black text-white"></p>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="stepFlashcard(-1)" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold text-white">السابق</button>
+        <span id="fcCounter" class="text-xs font-bold text-amber-300">1 / 1</span>
+        <button onclick="stepFlashcard(1)" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">التالي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Mistakes Bank Modal -->
+  <div id="mistakesModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[440px] glass-card bg-[#141922]/95 rounded-[26px] p-5 modal-sheet max-h-[86vh] flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black text-white"><i class="fa-solid fa-circle-exclamation text-rose-400 ml-1"></i> بنك الأخطاء</h3>
+          <p class="text-[10px] text-slate-400">الإجابة الصح مرتين ورا بعض تحذف السؤال تلقائيًا</p>
+        </div>
+        <button onclick="closeModal('mistakesModal')" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="mistakesFilterPills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+      <button id="reviewMistakesBtn" onclick="startMistakesReviewQuiz()" class="w-full py-2.5 rounded-xl bg-rose-500 text-white text-xs font-black">راجع أخطاءك الآن 🎯</button>
+      <div id="mistakesListContainer" class="flex-1 overflow-y-auto no-scrollbar space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- 7. Planner Modal -->
+  <div id="plannerModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[440px] glass-card bg-[#141922]/95 rounded-[26px] p-5 modal-sheet max-h-[86vh] flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-white"><i class="fa-solid fa-calendar-check text-sky-400 ml-1"></i> جدول المذاكرة التلقائي</h3>
+        <button onclick="closeModal('plannerModal')" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="flex gap-2">
+        <input id="plannerDaysInput" type="number" min="1" max="120" placeholder="عدد الأيام (تلقائي)" class="flex-1 px-3 py-2 rounded-xl bg-white/5 border border-amber-400/25 text-xs text-white" />
+        <button onclick="generateAutoPlan()" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">توليد</button>
+      </div>
+      <div id="plannerListContainer" class="flex-1 overflow-y-auto no-scrollbar space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 8. Quiz Modal -->
+  <div id="quizModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[420px] glass-card bg-[#141922]/95 rounded-[26px] p-5 modal-sheet space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="quizModalTitle" class="text-sm font-black text-white">اختبار</h3>
+        <button onclick="closeModal('quizModal')" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="quizBody" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- 9. Exam / Task / Timer / Info Modals -->
+  <div id="examModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[420px] glass-card bg-[#141922]/95 rounded-[26px] p-5 modal-sheet space-y-3">
+      <div class="flex items-center justify-between"><h3 class="text-sm font-black text-white">ضبط ميعاد الامتحان</h3><button onclick="closeModal('examModal')" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>
+      <form onsubmit="saveExamDate(event)" class="space-y-3">
+        <input id="examTitleInput" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-amber-400/25 text-xs text-white" />
+        <input id="examDateInput" type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-amber-400/25 text-xs text-white" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">حفظ</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="taskModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[420px] glass-card bg-[#141922]/95 rounded-[26px] p-5 modal-sheet space-y-3">
+      <div class="flex items-center justify-between"><h3 class="text-sm font-black text-white">مهمة جديدة</h3><button onclick="closeModal('taskModal')" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>
+      <form onsubmit="addTask(event)" class="space-y-3">
+        <input id="newTaskText" type="text" required placeholder="اكتب المهمة..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-amber-400/25 text-xs text-white" />
+        <select id="newTaskSubject" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0C0F14] border border-amber-400/25 text-xs font-bold text-amber-200"></select>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">إضافة</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="timerModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[420px] glass-card bg-[#141922]/95 rounded-[26px] p-5 modal-sheet text-center space-y-4">
+      <div class="flex items-center justify-between"><h3 class="text-sm font-black text-white">مؤقت بومودورو</h3><button onclick="closeModal('timerModal')" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="flex justify-center gap-2">
+        <button onclick="setTimerMode(25)" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">25 د</button>
+        <button onclick="setTimerMode(5)" class="px-3 py-1 rounded-full bg-white/10 text-slate-300 text-[11px] font-bold">5 د</button>
+      </div>
+      <div class="w-36 h-36 mx-auto rounded-full bg-amber-400/10 border-4 border-amber-400/50 flex flex-col items-center justify-center">
+        <span id="timerText" class="text-3xl font-black text-white tabular-nums">25:00</span>
+      </div>
+      <div class="flex justify-center gap-2.5">
+        <button id="timerBtn" onclick="toggleTimer()" class="px-6 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">ابدأ</button>
+        <button onclick="resetTimer()" class="px-4 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-200">إعادة</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="privacyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-[380px] glass-card bg-[#141922]/95 rounded-[26px] p-5 modal-sheet space-y-3">
+      <h3 class="text-base font-black text-white">سياسة الخصوصية</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">جميع بياناتك وكتبك المخزّنة أوفلاين (IndexedDB) تُحفظ محليًا على جهازك فقط بدون أي مفاتيح أو إرسال لخوادم خارجية.</p>
+      <button onclick="closeModal('privacyModal')" class="w-full py-2.5 rounded-xl bg-white/10 text-xs font-bold text-white">إغلاق</button>
+    </div>
+  </div>
+
+  <div id="aboutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-[380px] glass-card bg-[#141922]/95 rounded-[26px] p-5 modal-sheet space-y-3 text-center">
+      <h3 class="text-base font-black text-white">ذاكرلي برو</h3>
+      <p class="text-xs text-amber-400 font-black">المطور: أحمد صبري</p>
+      <p class="text-xs text-slate-300">مصمم لطلاب البكالوريا المصرية (ترمين) — كتب مدمجة أوفلاين، رفع PDF، تلخيص واختبارات محلية عبر PDF.js، بنك الأخطاء، والتحدي الثنائي.</p>
+      <button onclick="closeModal('aboutModal')" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">إغلاق</button>
+    </div>
+  </div>
+
+  <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-[380px] glass-card bg-[#141922]/95 rounded-[26px] p-5 modal-sheet space-y-3 text-center border border-rose-500/40">
+      <h3 class="text-base font-black text-white">تأكيد حذف البيانات</h3>
+      <p class="text-[11px] text-slate-400">سيتم حذف حسابك وإعداداتك والكتب المخزّنة أوفلاين.</p>
+      <div class="flex gap-2">
+        <button onclick="closeModal('resetConfirmModal')" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-white">إلغاء</button>
+        <button onclick="confirmResetAll()" class="flex-1 py-2.5 rounded-xl bg-rose-500 text-white text-xs font-black">حذف الكل</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EGYPTIAN BACCALAUREATE CONFIG & BUNDLED APK ASSETS
+    // =========================================================================
+    const CORE_SUBJECTS = ['العربي', 'التاريخ', 'الإنجليزي'];
+    const TRACKS = {
+      'طب وعلوم حياة': { icon: 'fa-heart-pulse', specs: ['فيزياء', 'رياضة'] },
+      'هندسة وعلوم الحاسب': { icon: 'fa-laptop-code', specs: ['كيمياء', 'برمجة'] },
+      'إدارة الأعمال': { icon: 'fa-chart-line', specs: ['محاسبة', 'إدارة أعمال'] },
+      'الآداب': { icon: 'fa-feather-pointed', specs: ['فلسفة', 'فرنساوي'] },
+    };
+
+    // Bundled APK assets manifest (pre-configured for الترم الأول core books)
+    // When packaged in Capacitor/Android APK, place these files under assets/books/.
+    const BUNDLED_BOOKS = {
+      term1: {
+        'العربي': 'assets/books/arabic-t1.pdf',
+        'الإنجليزي': 'assets/books/english-t1.pdf',
+        'التاريخ': 'assets/books/history-t1.pdf',
+      },
+      term2: {},
+    };
+
+    // Optional hidden server-proxy placeholder (disabled by default; no Gemini API key in UI)
+    const SERVER_PROXY_CONFIG = {
+      enabled: false,
+      endpoint: '',
+    };
+
+    function bookKey(term, subject) {
+      return `${term}::${subject}`;
+    }
+
+    // =========================================================================
+    // 2. INDEXEDDB ENGINE FOR REAL OFFLINE PDF BLOB STORAGE
+    // =========================================================================
+    const IDB_NAME = 'zakerly_books_db_v2';
+    const IDB_STORE = 'books';
+    let idbInstance = null;
+
+    function openBooksDB() {
+      return new Promise((resolve, reject) => {
+        if (idbInstance) return resolve(idbInstance);
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE, { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = (e) => { idbInstance = e.target.result; resolve(idbInstance); };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function saveBookBlob(term, subject, blob, fileName, source = 'upload') {
+      const db = await openBooksDB();
+      const key = bookKey(term, subject);
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put({
+          key,
+          term,
+          subject,
+          source,
+          blob,
+          fileName: fileName || `كتاب_${subject}_${term}.pdf`,
+          size: blob.size,
+          updatedAt: Date.now(),
+        });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function getBookRecord(term, subject) {
+      const db = await openBooksDB();
+      const key = bookKey(term, subject);
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function getAllBookRecords() {
+      const db = await openBooksDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function deleteBookRecord(term, subject) {
+      const db = await openBooksDB();
+      const key = bookKey(term, subject);
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function clearBooksDB() {
+      const db = await openBooksDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).clear();
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    // =========================================================================
+    // 3. APP STATE & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'zakerly_pro_ahmad_sabry_v8_terms_bundled';
+    let state = {
+      onboarded: false,
+      bundledSeeded: false,
+      activeTerm: 'term1',
+      name: '',
+      track: 'طب وعلوم حياة',
+      specialization: '',
+      selectedSubjects: [...CORE_SUBJECTS],
+      examTitle: 'الامتحانات النهائية',
+      examDate: '',
+      streak: 7,
+      animations: true,
+      bookUrls: {}, // optional direct URLs per term::subject
+      generatedQuestions: {}, // { [term::subject]: [...] }
+      tasks: [],
+      mistakes: [],
+      studyPlan: [],
+    };
+
+    let storedBooksMeta = {}; // { [key]: { size, fileName, source, updatedAt } }
+    let downloadProgress = {}; // { [key]: { active, pct } }
+    let uploadTarget = null; // { term, subject }
+    let currentExamTarget = null; // { term, subject }
+    let currentViewerTarget = null; // { term, subject }
+    let currentViewerUrl = null;
+    let tempTrack = state.track, tempSpec = '', mistakesFilter = 'الكل';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch {}
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 MB';
+      const mb = bytes / (1024 * 1024);
+      return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    }
+
+    // =========================================================================
+    // 4. BUNDLED APK ASSET SEEDING (FIRST LAUNCH + RESEED)
+    // =========================================================================
+    async function seedBundledBooks(force = false) {
+      if (state.bundledSeeded && !force) return;
+      let seededCount = 0;
+
+      for (const term of ['term1', 'term2']) {
+        const map = BUNDLED_BOOKS[term] || {};
+        for (const [subject, assetPath] of Object.entries(map)) {
+          if (!assetPath) continue;
+          const existing = await getBookRecord(term, subject);
+          if (existing && !force) continue;
+
+          const key = bookKey(term, subject);
+          downloadProgress[key] = { active: true, pct: 35 };
+          renderBooksUI();
+
+          try {
+            const res = await fetch(assetPath);
+            if (!res.ok) throw new Error('Asset not found');
+            const blob = await res.blob();
+            if (blob.size > 0) {
+              await saveBookBlob(term, subject, blob, assetPath.split('/').pop(), 'bundled');
+              seededCount++;
+            }
+          } catch {
+            // Graceful fallback when running in browser preview without local assets/books/*.pdf
+          } finally {
+            downloadProgress[key] = { active: false, pct: 0 };
+          }
+        }
+      }
+
+      state.bundledSeeded = true;
+      saveState();
+      await refreshStoredBooksMeta();
+      if (force) {
+        showToast(seededCount > 0 ? `تمت مزامنة ${seededCount} كتاب مدمج ✓` : 'لا توجد ملفات مدمجة متاحة في هذا المسار حاليًا');
+      }
+    }
+
+    async function reseedBundledBooks() {
+      await seedBundledBooks(true);
+    }
+
+    // =========================================================================
+    // 5. ONBOARDING (3 STEPS, EMPTY NAME)
+    // =========================================================================
+    function openOnboarding(isEdit = false) {
+      tempTrack = state.track || 'طب وعلوم حياة';
+      tempSpec = isEdit ? state.specialization : '';
+      document.getElementById('onboardNameInput').value = isEdit ? state.name : '';
+      renderTrackOptions();
+      nextOnboardStep(1);
+      const s = document.getElementById('onboardingScreen');
+      s.classList.remove('hidden'); s.classList.add('flex');
+    }
+    function nextOnboardStep(step) {
+      if (step === 2 && !document.getElementById('onboardNameInput').value.trim()) { showToast('اكتب اسمك أولاً'); return; }
+      if (step === 3) { renderSpecOptions(); renderFinalSubjectsPreview(); }
+      [1, 2, 3].forEach(n => document.getElementById('onboardStep' + n).classList.toggle('hidden', n !== step));
+      document.getElementById('onboardStepBadge').textContent = `خطوة ${step} من 3`;
+    }
+    function renderTrackOptions() {
+      document.getElementById('trackOptions').innerHTML = Object.keys(TRACKS).map(tr => {
+        const active = tempTrack === tr;
+        return `<button type="button" onclick="selectTrack('${tr}')" class="w-full p-3.5 rounded-2xl text-right border transition flex items-center justify-between ${active ? 'bg-amber-400/20 border-amber-400 text-white' : 'bg-white/5 border-amber-400/15 text-slate-300'}">
+          <div class="flex items-center gap-3"><i class="fa-solid ${TRACKS[tr].icon} text-amber-400"></i><div><p class="text-xs font-black">${tr}</p><p class="text-[10px] text-slate-400">التخصص: ${TRACKS[tr].specs.join(' أو ')}</p></div></div>
+          <i class="fa-solid ${active ? 'fa-circle-check text-amber-400' : 'fa-circle text-slate-600'}"></i>
+        </button>`;
+      }).join('');
+    }
+    function selectTrack(tr) { if (tempTrack !== tr) { tempTrack = tr; tempSpec = ''; } renderTrackOptions(); }
+    function renderSpecOptions() {
+      const specs = TRACKS[tempTrack].specs;
+      document.getElementById('specSubtitle').textContent = `مسار ${tempTrack}: اختر مادة تخصص واحدة.`;
+      document.getElementById('specOptionsGrid').innerHTML = specs.map(sp => {
+        const active = tempSpec === sp;
+        return `<button type="button" onclick="selectSpec('${sp}')" class="p-4 rounded-2xl border text-center transition ${active ? 'bg-amber-400/25 border-amber-400 text-white copper-glow' : 'bg-white/5 border-amber-400/20 text-slate-300'}"><span class="text-sm font-black">${sp}</span></button>`;
+      }).join('');
+    }
+    function selectSpec(sp) { tempSpec = sp; renderSpecOptions(); renderFinalSubjectsPreview(); }
+    function renderFinalSubjectsPreview() {
+      const list = tempSpec ? [...CORE_SUBJECTS, tempSpec] : [...CORE_SUBJECTS];
+      document.getElementById('finalSubjectsPreview').innerHTML = list.map(s => `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${s === tempSpec ? 'bg-emerald-400/15 border-emerald-400/35 text-emerald-300' : 'bg-amber-400/15 border-amber-400/25 text-amber-300'}">${s === tempSpec ? '★ ' : ''}${s}</span>`).join('');
+    }
+    function finishOnboarding() {
+      if (!tempSpec) { showToast('اختر مادة التخصص أولاً'); return; }
+      state.name = document.getElementById('onboardNameInput').value.trim();
+      state.track = tempTrack; state.specialization = tempSpec;
+      state.selectedSubjects = [...CORE_SUBJECTS, tempSpec];
+      state.onboarded = true;
+      if (!state.examDate) { const d = new Date(); d.setDate(d.getDate() + 42); state.examDate = d.toISOString().split('T')[0]; }
+      saveState();
+      const s = document.getElementById('onboardingScreen'); s.classList.add('hidden'); s.classList.remove('flex');
+      renderAll(); showToast(`أهلاً ${state.name}!`);
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION & MODALS
+    // =========================================================================
+    function switchTab(id) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.tab === id;
+        b.classList.toggle('bg-amber-400/20', active);
+        b.classList.toggle('text-amber-300', active);
+        b.classList.toggle('text-slate-400', !active);
+      });
+      if (id === 'books') renderBooksTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function openModal(id) {
+      const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex');
+      if (id === 'examModal') { document.getElementById('examTitleInput').value = state.examTitle; document.getElementById('examDateInput').value = state.examDate; }
+    }
+    function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+    document.querySelectorAll('[id$="Modal"]').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); }));
+
+    // =========================================================================
+    // 7. TERMS, AVAILABLE BOOKS, DOWNLOAD/SYNC & UPLOAD
+    // =========================================================================
+    function termLabel(term = state.activeTerm) {
+      return term === 'term2' ? 'الترم الثاني' : 'الترم الأول';
+    }
+
+    function setActiveTerm(term) {
+      state.activeTerm = term;
+      saveState();
+      renderTermButtons();
+      renderBooksUI();
+    }
+
+    function renderTermButtons() {
+      const isT1 = state.activeTerm === 'term1';
+      const activeCls = 'py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 transition';
+      const idleCls = 'py-1.5 rounded-xl text-xs font-bold text-slate-300 transition';
+      ['homeTermBtn1', 'booksTermBtn1'].forEach(id => { const el = document.getElementById(id); if (el) el.className = isT1 ? activeCls : idleCls; });
+      ['homeTermBtn2', 'booksTermBtn2'].forEach(id => { const el = document.getElementById(id); if (el) el.className = !isT1 ? activeCls : idleCls; });
+    }
+
+    async function refreshStoredBooksMeta() {
+      try {
+        const records = await getAllBookRecords();
+        storedBooksMeta = {};
+        let total = 0;
+        records.forEach(r => {
+          storedBooksMeta[r.key] = { size: r.size, fileName: r.fileName, source: r.source, updatedAt: r.updatedAt };
+          total += r.size || 0;
+        });
+        const label = formatBytes(total);
+        document.getElementById('booksTabStorageUsed').textContent = label;
+        document.getElementById('profileStorageUsed').textContent = label;
+      } catch {
+        storedBooksMeta = {};
+      }
+      renderBooksUI();
+    }
+
+    function renderBooksUI() {
+      renderTermButtons();
+      const term = state.activeTerm;
+      const availableCount = state.selectedSubjects.filter(s => !!storedBooksMeta[bookKey(term, s)]).length;
+
+      document.getElementById('homeBooksSubtitle').textContent = `${termLabel(term)} • مخزّن أوفلاين: ${availableCount} من 4`;
+      document.getElementById('homeAvailableSummaryText').innerHTML = `<i class="fa-solid fa-circle-check ml-1"></i> الكتب المتوفرة (${termLabel(term)}): ${availableCount} / 4`;
+
+      // Home 2x2 Grid
+      document.getElementById('homeBooksGrid').innerHTML = state.selectedSubjects.map(sub => {
+        const isSpec = sub === state.specialization;
+        const key = bookKey(term, sub);
+        const meta = storedBooksMeta[key];
+        const prog = downloadProgress[key];
+        const hasBundled = !!(BUNDLED_BOOKS[term] && BUNDLED_BOOKS[term][sub]);
+
+        if (prog && prog.active) {
+          return `
+            <div class="rounded-2xl p-3 bg-white/5 border border-amber-400/35 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-amber-300 truncate">${isSpec ? '★ ' : ''}${sub}</span>
+                <span class="text-[10px] font-black text-amber-200">${prog.pct}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-black/40 overflow-hidden">
+                <div class="h-full bg-gradient-to-l from-amber-400 to-orange-500 transition-all" style="width:${prog.pct}%"></div>
+              </div>
+              <p class="text-[9px] text-slate-400">جاري التحميل...</p>
+            </div>`;
+        }
+
+        if (meta) {
+          return `
+            <div class="rounded-2xl p-3 bg-white/5 border border-emerald-400/35 space-y-2 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-black ${isSpec ? 'text-emerald-300' : 'text-white'} block truncate">${isSpec ? '★ ' : ''}${sub}</span>
+                <span class="text-[9px] font-bold text-emerald-300 flex items-center gap-1 mt-0.5"><i class="fa-solid fa-circle-check"></i> متوفر • ${formatBytes(meta.size)}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="openStoredBook('${term}','${sub}')" class="py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[10px] font-bold text-white">افتح الكتاب</button>
+                <button onclick="openBookExamSetup('${term}','${sub}')" class="py-1.5 rounded-xl bg-amber-400 text-slate-950 text-[10px] font-black">اختبر منه</button>
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div class="rounded-2xl p-3 bg-white/5 border border-amber-400/15 space-y-2 flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-black ${isSpec ? 'text-amber-300' : 'text-white'} block truncate">${isSpec ? '★ ' : ''}${sub}</span>
+              <span class="text-[9px] font-bold text-slate-400 mt-0.5 block">${hasBundled ? 'مدمج (بانتظار المزامنة)' : 'غير متوفر'}</span>
+            </div>
+            <button onclick="triggerLocalBookUpload('${term}','${sub}')" class="w-full py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 text-[10px] font-black text-amber-300">
+              <i class="fa-solid fa-file-arrow-up ml-1"></i> رفع PDF
+            </button>
+          </div>`;
+      }).join('');
+
+      renderBooksTab();
+    }
+
+    function renderBooksTab() {
+      const term = state.activeTerm;
+      const list = document.getElementById('booksTabList');
+      list.innerHTML = state.selectedSubjects.map(sub => {
+        const key = bookKey(term, sub);
+        const meta = storedBooksMeta[key];
+        const prog = downloadProgress[key];
+        const hasBundled = !!(BUNDLED_BOOKS[term] && BUNDLED_BOOKS[term][sub]);
+        return `
+          <div class="p-3.5 rounded-2xl bg-white/5 border ${meta ? 'border-emerald-400/35' : 'border-amber-400/15'} space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-black text-white">${sub === state.specialization ? '★ ' : ''}${sub} <span class="text-[10px] text-amber-300">(${termLabel(term)})</span></p>
+                <p class="text-[10px] ${meta ? 'text-emerald-300' : 'text-slate-400'} font-bold truncate">
+                  ${meta ? `متوفر أوفلاين • ${formatBytes(meta.size)} ${meta.source === 'bundled' ? '(مدمج)' : '(مرفوع)'}` : (hasBundled ? 'مجدول ضمن ملفات APK المدمجة' : 'غير متوفر — ارفع ملف PDF من جهازك')}
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="triggerLocalBookUpload('${term}','${sub}')" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-[10px] font-bold text-sky-200">
+                  <i class="fa-solid fa-file-arrow-up ml-1"></i>رفع PDF
+                </button>
+                ${meta ? `<button onclick="removeStoredBook('${term}','${sub}')" class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-300 flex items-center justify-center"><i class="fa-regular fa-trash-can text-xs"></i></button>` : ''}
+              </div>
+            </div>
+            ${prog && prog.active ? `<div class="w-full h-2 rounded-full bg-black/40 overflow-hidden"><div class="h-full bg-gradient-to-l from-amber-400 to-orange-500 transition-all" style="width:${prog.pct}%"></div></div>` : ''}
+            ${meta ? `
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="openStoredBook('${term}','${sub}')" class="py-2 rounded-xl bg-white/10 text-xs font-bold text-white"><i class="fa-solid fa-book-open ml-1"></i>افتح الكتاب</button>
+                <button onclick="openBookExamSetup('${term}','${sub}')" class="py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black"><i class="fa-solid fa-wand-magic-sparkles ml-1"></i>اختبر وتلخيص</button>
+              </div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    function openAvailableBooksModal() {
+      const term = state.activeTerm;
+      document.getElementById('availableModalTermLabel').textContent = `الكتب المخزّنة أوفلاين — ${termLabel(term)}`;
+      document.getElementById('availableBooksList').innerHTML = state.selectedSubjects.map(sub => {
+        const meta = storedBooksMeta[bookKey(term, sub)];
+        return `
+          <div class="p-3 rounded-2xl bg-white/5 border ${meta ? 'border-emerald-400/30' : 'border-slate-700/60'} flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-black text-white">${sub}</p>
+              <p class="text-[10px] ${meta ? 'text-emerald-300' : 'text-slate-400'}">${meta ? `متوفر أوفلاين (${formatBytes(meta.size)})` : 'غير متوفر بعد'}</p>
+            </div>
+            ${meta
+              ? `<button onclick="closeModal('availableBooksModal'); openStoredBook('${term}','${sub}');" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-[10px] font-black">فتح</button>`
+              : `<button onclick="closeModal('availableBooksModal'); triggerLocalBookUpload('${term}','${sub}');" class="px-3 py-1.5 rounded-xl bg-white/10 text-amber-300 text-[10px] font-bold">رفع PDF</button>`}
+          </div>`;
+      }).join('');
+      openModal('availableBooksModal');
+    }
+
+    function openDownloadBooksModal() {
+      const term = state.activeTerm;
+      document.getElementById('downloadModalTermSubtitle').textContent = `${termLabel(term)}: حدّد المواد للمزامنة من الأصول المدمجة أو الرفع.`;
+      document.getElementById('downloadChecklistContainer').innerHTML = state.selectedSubjects.map(sub => {
+        const key = bookKey(term, sub);
+        const meta = storedBooksMeta[key];
+        const hasBundled = !!(BUNDLED_BOOKS[term] && BUNDLED_BOOKS[term][sub]);
+        const hasUrl = !!(state.bookUrls && state.bookUrls[key]);
+        return `
+          <label class="flex items-center justify-between p-3 rounded-2xl bg-white/5 border ${meta ? 'border-emerald-400/30' : 'border-amber-400/20'} cursor-pointer gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input type="checkbox" class="book-dl-check w-4 h-4 accent-amber-400 shrink-0" value="${sub}" checked />
+              <div class="min-w-0">
+                <p class="text-xs font-black text-white truncate">${sub === state.specialization ? '★ ' : ''}${sub}</p>
+                <p class="text-[10px] ${meta ? 'text-emerald-300' : (hasBundled || hasUrl ? 'text-amber-300' : 'text-slate-400')} truncate">
+                  ${meta ? `متوفر (${formatBytes(meta.size)})` : (hasBundled ? 'مدمج في APK' : (hasUrl ? 'رابط مباشر' : 'ارفع PDF من جهازك'))}
+                </p>
+              </div>
+            </div>
+            <button type="button" onclick="event.preventDefault(); triggerLocalBookUpload('${term}','${sub}');" class="px-2.5 py-1 rounded-lg bg-white/10 text-[10px] font-bold text-sky-200 shrink-0">رفع PDF</button>
+          </label>`;
+      }).join('');
+      document.getElementById('selectAllBooksCheckbox').checked = true;
+      openModal('downloadBooksModal');
+    }
+
+    function toggleSelectAllBooks(checked) {
+      document.querySelectorAll('.book-dl-check').forEach(cb => cb.checked = checked);
+    }
+
+    async function startSelectedBooksDownload() {
+      const selected = Array.from(document.querySelectorAll('.book-dl-check:checked')).map(cb => cb.value);
+      if (!selected.length) { showToast('حدد مادة واحدة على الأقل'); return; }
+      closeModal('downloadBooksModal');
+      const term = state.activeTerm;
+      let synced = 0;
+
+      for (const sub of selected) {
+        const key = bookKey(term, sub);
+        const sourceUrl = (BUNDLED_BOOKS[term] && BUNDLED_BOOKS[term][sub]) || (state.bookUrls && state.bookUrls[key]);
+        if (!sourceUrl) continue;
+
+        downloadProgress[key] = { active: true, pct: 40 };
+        renderBooksUI();
+        try {
+          const res = await fetch(sourceUrl);
+          if (!res.ok) throw new Error('Fetch failed');
+          const blob = await res.blob();
+          if (blob.size > 0) {
+            await saveBookBlob(term, sub, blob, `كتاب_${sub}_${term}.pdf`, 'bundled');
+            synced++;
+          }
+        } catch {
+          // Graceful fallback if asset is missing
+        } finally {
+          downloadProgress[key] = { active: false, pct: 0 };
+        }
+      }
+
+      await refreshStoredBooksMeta();
+      if (synced > 0) showToast(`تمت مزامنة ${synced} كتاب أوفلاين ✓`);
+      else showToast('الكتب غير المدمجة تحتاج «رفع PDF» من جهازك');
+    }
+
+    function triggerLocalBookUpload(term, subject) {
+      uploadTarget = { term, subject };
+      document.getElementById('directBookPdfInput').click();
+    }
+
+    async function handleLocalBookUpload(e) {
+      const file = e.target.files[0];
+      if (!file || !uploadTarget) return;
+      try {
+        await saveBookBlob(uploadTarget.term, uploadTarget.subject, file, file.name, 'upload');
+        await refreshStoredBooksMeta();
+        showToast(`تم تخزين ${uploadTarget.subject} (${termLabel(uploadTarget.term)}) أوفلاين ✓`);
+      } catch {
+        showToast('تعذّر حفظ الملف في ذاكرة المتصفح');
+      }
+      e.target.value = '';
+    }
+
+    async function removeStoredBook(term, subject) {
+      await deleteBookRecord(term, subject);
+      await refreshStoredBooksMeta();
+      showToast(`تم حذف كتاب ${subject} من الجهاز`);
+    }
+
+    async function clearAllIndexedDbBooks() {
+      await clearBooksDB();
+      await refreshStoredBooksMeta();
+      showToast('تم مسح جميع الكتب المخزّنة أوفلاين');
+    }
+
+    // =========================================================================
+    // 8. PDF READER, LOCAL SUMMARY & PAGE-RANGE QUIZ GENERATOR
+    // =========================================================================
+    async function openStoredBook(term, subject) {
+      const rec = await getBookRecord(term, subject);
+      if (!rec) { showToast('الكتاب غير مخزّن بعد'); return; }
+      if (currentViewerUrl) URL.revokeObjectURL(currentViewerUrl);
+      currentViewerUrl = URL.createObjectURL(rec.blob);
+      currentViewerTarget = { term, subject };
+      document.getElementById('pdfViewerTitle').textContent = `كتاب ${subject} (${termLabel(term)})`;
+      document.getElementById('pdfViewerMeta').textContent = `${rec.fileName} • ${formatBytes(rec.size)}`;
+      document.getElementById('pdfViewerFrame').src = currentViewerUrl;
+      const v = document.getElementById('pdfViewerModal');
+      v.classList.remove('hidden'); v.classList.add('flex');
+    }
+
+    function closePdfViewer() {
+      const v = document.getElementById('pdfViewerModal');
+      v.classList.add('hidden'); v.classList.remove('flex');
+      document.getElementById('pdfViewerFrame').src = 'about:blank';
+    }
+
+    function openExamFromCurrentViewerBook() {
+      closePdfViewer();
+      if (currentViewerTarget) openBookExamSetup(currentViewerTarget.term, currentViewerTarget.subject);
+    }
+
+    async function openBookExamSetup(term, subject) {
+      const rec = await getBookRecord(term, subject);
+      if (!rec) { showToast('ارفع الكتاب أولاً'); return; }
+      currentExamTarget = { term, subject };
+      document.getElementById('localBookSummaryBox').classList.add('hidden');
+      document.getElementById('bookExamSubjectTitle').textContent = `اختبار وتلخيص: ${subject} (${termLabel(term)})`;
+      document.getElementById('bookExamPagesInfo').textContent = 'جاري فحص عدد صفحات الكتاب...';
+      document.getElementById('examPageFrom').value = 1;
+      document.getElementById('examPageTo').value = 5;
+      openModal('bookExamSetupModal');
+
+      try {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const buf = await rec.blob.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          document.getElementById('bookExamPagesInfo').textContent = `إجمالي الصفحات: ${pdf.numPages}. حدد النطاق المطلوب:`;
+          document.getElementById('examPageTo').max = pdf.numPages;
+          document.getElementById('examPageFrom').max = pdf.numPages;
+          document.getElementById('examPageTo').value = Math.min(5, pdf.numPages);
+        }
+      } catch {
+        document.getElementById('bookExamPagesInfo').textContent = 'اختر نطاق الصفحات لاستخراج النص محليًا.';
+      }
+    }
+
+    async function extractPdfRangeText(blob, from, to) {
+      if (!window.pdfjsLib) return '';
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const buf = await blob.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      const end = Math.min(to, pdf.numPages, from + 12);
+      let text = '';
+      for (let p = from; p <= end; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        text += content.items.map(it => it.str).join(' ') + '\n';
+      }
+      return text.trim();
+    }
+
+    async function generateLocalSummaryFromBook() {
+      if (!currentExamTarget) return;
+      const rec = await getBookRecord(currentExamTarget.term, currentExamTarget.subject);
+      if (!rec) return;
+      const from = Math.max(1, parseInt(document.getElementById('examPageFrom').value, 10) || 1);
+      const to = Math.max(from, parseInt(document.getElementById('examPageTo').value, 10) || from);
+      const text = await extractPdfRangeText(rec.blob, from, to);
+      const box = document.getElementById('localBookSummaryBox');
+      const out = document.getElementById('localBookSummaryText');
+      if (!text) {
+        out.textContent = 'تعذّر استخراج نص من هذه الصفحات (قد يكون الكتاب مصورًا Scan).';
+      } else {
+        const sentences = text.split(/[.!؟\n]+/).map(s => s.trim()).filter(s => s.length > 25);
+        out.textContent = sentences.slice(0, 5).map((s, i) => `• ${s.slice(0, 140)}`).join('\n') || text.slice(0, 400);
+      }
+      box.classList.remove('hidden');
+    }
+
+    function buildOfflineQuestionsFromText(text, subject) {
+      const sentences = text.split(/[.!؟\n]+/).map(s => s.trim()).filter(s => s.length > 28);
+      if (!sentences.length) return [];
+      return sentences.slice(0, 5).map((s, idx) => ({
+        id: `bk-${subject}-${Date.now()}-${idx}`,
+        sub: subject,
+        q: `وفقًا لنص الكتاب في مادة ${subject} (ضمن الصفحات المختارة)، أي عبارة تطابق المحتوى؟`,
+        opts: [
+          s.slice(0, 105),
+          `عكس المعلومة الواردة في ${subject}`,
+          'نقطة غير مذكورة في هذا الجزء من الكتاب',
+          'حالة استثنائية خارج المنهج',
+        ],
+        a: 0,
+      }));
+    }
+
+    async function extractAndGenerateBookQuiz() {
+      if (!currentExamTarget) return;
+      const { term, subject } = currentExamTarget;
+      const rec = await getBookRecord(term, subject);
+      if (!rec) return;
+      const from = Math.max(1, parseInt(document.getElementById('examPageFrom').value, 10) || 1);
+      const to = Math.max(from, parseInt(document.getElementById('examPageTo').value, 10) || from);
+      const btn = document.getElementById('generateBookQuizBtn');
+      btn.disabled = true; btn.textContent = 'جاري الاستخراج...';
+
+      const extracted = await extractPdfRangeText(rec.blob, from, to);
+      let questions = [];
+
+      // Optional server-proxy hook (disabled by default; no API key exposed to client)
+      if (SERVER_PROXY_CONFIG.enabled && SERVER_PROXY_CONFIG.endpoint && extracted) {
+        try {
+          const res = await fetch(SERVER_PROXY_CONFIG.endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ subject, term, from, to, text: extracted.slice(0, 3500) }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.questions)) questions = data.questions;
+          }
+        } catch {}
+      }
+
+      if (!questions.length) {
+        questions = buildOfflineQuestionsFromText(extracted, subject);
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles ml-1"></i> توليد اختبار';
+      closeModal('bookExamSetupModal');
+
+      if (!questions.length) {
+        showToast('لم يُعثر على نص قابل للاستخراج في هذه الصفحات (قد يكون الملف مصورًا Scan)');
+        return;
+      }
+
+      state.generatedQuestions[bookKey(term, subject)] = questions;
+      saveState();
+      launchQuiz(questions, `اختبار ${subject} (ص ${from}-${to})`);
+    }
+
+    // =========================================================================
+    // 9. MISTAKES BANK, QUIZZES, DUO ARENA, FLASHCARDS, PLANNER & BACKUPS
+    // =========================================================================
+    function recordMistake(item, wrongIdx) {
+      const id = item.id || item.q;
+      const ex = state.mistakes.find(m => m.id === id);
+      if (ex) { ex.wrongIdx = wrongIdx; ex.streak = 0; }
+      else state.mistakes.unshift({ id, subject: item.sub || item.subject || 'عام', q: item.q, opts: item.opts, a: item.a, wrongIdx, streak: 0 });
+      saveState(); renderMistakesBadges();
+    }
+    function recordCorrectForMistake(item) {
+      const id = item.id || item.q;
+      const idx = state.mistakes.findIndex(m => m.id === id);
+      if (idx === -1) return false;
+      state.mistakes[idx].streak += 1;
+      if (state.mistakes[idx].streak >= 2) {
+        state.mistakes.splice(idx, 1); saveState(); renderMistakesBadges();
+        showToast('أتقنت السؤال وحُذف من بنك الأخطاء 🎉'); return true;
+      }
+      saveState(); renderMistakesBadges(); showToast('إجابة صحيحة (1/2 للإتقان)'); return false;
+    }
+    function renderMistakesBadges() {
+      const c = state.mistakes.length;
+      document.getElementById('homeMistakesBadge').textContent = c;
+      const dot = document.getElementById('headerMistakesDot');
+      dot.textContent = c; dot.classList.toggle('hidden', c === 0);
+    }
+    function openMistakesModal() { mistakesFilter = 'الكل'; renderMistakesModal(); openModal('mistakesModal'); }
+    function renderMistakesModal() {
+      const filters = ['الكل', ...state.selectedSubjects];
+      document.getElementById('mistakesFilterPills').innerHTML = filters.map(f => `<button onclick="mistakesFilter='${f}';renderMistakesModal()" class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${mistakesFilter === f ? 'bg-rose-500 text-white' : 'bg-white/5 text-slate-300'}">${f}</button>`).join('');
+      const list = state.mistakes.filter(m => mistakesFilter === 'الكل' || m.subject === mistakesFilter);
+      document.getElementById('reviewMistakesBtn').disabled = !list.length;
+      document.getElementById('mistakesListContainer').innerHTML = list.length ? list.map(m => `
+        <div class="p-3 rounded-2xl bg-white/5 border border-rose-400/25 space-y-1">
+          <div class="flex justify-between text-[10px] font-bold"><span class="text-rose-300">${m.subject}</span><span class="text-emerald-300">إتقان: ${m.streak}/2</span></div>
+          <p class="text-xs font-black text-white">${m.q}</p>
+          <p class="text-[10px] text-emerald-300">الصح: ${m.opts[m.a]}</p>
+        </div>`).join('') : `<p class="text-center text-xs text-slate-400 py-5">لا توجد أخطاء مسجلة.</p>`;
+    }
+
+    let quizPool = [], qIdx = 0, qScore = 0;
+    function collectQuestions(sub) {
+      const pool = [];
+      const subjects = sub === 'الكل' ? state.selectedSubjects : [sub];
+      subjects.forEach(s => {
+        ['term1', 'term2'].forEach(t => {
+          (state.generatedQuestions[bookKey(t, s)] || []).forEach(q => pool.push({ ...q, sub: s }));
+        });
+      });
+      state.mistakes.forEach(m => {
+        if ((sub === 'الكل' || m.subject === sub) && !pool.some(x => x.id === m.id)) pool.push({ ...m, sub: m.subject });
+      });
+      return pool;
+    }
+    function startMistakesReviewQuiz() {
+      const l = state.mistakes.filter(m => mistakesFilter === 'الكل' || m.subject === mistakesFilter);
+      if (!l.length) return;
+      closeModal('mistakesModal');
+      launchQuiz(l.map(m => ({ ...m, sub: m.subject })), 'مراجعة الأخطاء');
+    }
+    function launchQuiz(pool, title) {
+      quizPool = pool; qIdx = 0; qScore = 0;
+      document.getElementById('quizModalTitle').textContent = title;
+      renderQuizStep(); openModal('quizModal');
+    }
+    function renderQuizStep() {
+      const b = document.getElementById('quizBody');
+      if (qIdx >= quizPool.length) {
+        b.innerHTML = `<div class="text-center py-4 space-y-2"><p class="text-3xl">🎯</p><h4 class="text-lg font-black text-white">نتيجتك: ${qScore} / ${quizPool.length}</h4><button onclick="closeModal('quizModal')" class="px-5 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">إنهاء</button></div>`;
+        return;
+      }
+      const item = quizPool[qIdx];
+      b.innerHTML = `<p class="text-[10px] font-bold text-amber-300">${item.sub} • ${qIdx + 1}/${quizPool.length}</p><p class="text-sm font-black text-white">${item.q}</p><div class="space-y-2">${item.opts.map((o, i) => `<button onclick="answerQuiz(${i})" class="w-full p-3 rounded-xl bg-white/5 hover:bg-amber-400/20 border border-amber-400/20 text-right text-xs font-bold text-white">${o}</button>`).join('')}</div>`;
+    }
+    function answerQuiz(i) {
+      const item = quizPool[qIdx];
+      if (i === item.a) { qScore++; recordCorrectForMistake(item); } else { recordMistake(item, i); showToast('تم حفظ الخطأ في بنك الأخطاء'); }
+      qIdx++; setTimeout(renderQuizStep, 200);
+    }
+
+    // Duo Arena
+    function switchArenaMode(mode) {
+      const local = mode === 'local';
+      document.getElementById('modeBtnLocal').className = `py-2 rounded-xl text-xs ${local ? 'font-black bg-amber-400 text-slate-950' : 'font-bold text-slate-300'}`;
+      document.getElementById('modeBtnCode').className = `py-2 rounded-xl text-xs ${!local ? 'font-black bg-amber-400 text-slate-950' : 'font-bold text-slate-300'}`;
+      document.getElementById('arenaLocalSetup').classList.toggle('hidden', !local);
+      document.getElementById('arenaCodeSection').classList.toggle('hidden', local);
+    }
+    let arenaPlayers = [], arenaPool = [], arenaTurn = 0, arenaIdx = 0, arenaTimer = null, arenaSec = 15;
+    function startDualChallenge() {
+      const p1 = document.getElementById('p1NameInput').value.trim() || 'لاعب 1';
+      const p2 = document.getElementById('p2NameInput').value.trim() || 'لاعب 2';
+      const sub = document.getElementById('arenaSubjectSelect').value;
+      const count = (parseInt(document.getElementById('arenaCountSelect').value, 10) || 3) * 2;
+      const base = collectQuestions(sub);
+      if (!base.length) { showToast('ولّد اختبارًا من أحد كتبك المخزّنة أولاً لتتوفر أسئلة'); return; }
+      arenaPool = []; while (arenaPool.length < count) arenaPool.push(...base.map(q => ({ ...q })));
+      arenaPool = arenaPool.slice(0, count);
+      arenaPlayers = [{ name: p1, score: 0, wrong: 0 }, { name: p2, score: 0, wrong: 0 }];
+      arenaTurn = 0; arenaIdx = 0;
+      document.getElementById('arenaLocalSetup').classList.add('hidden');
+      document.getElementById('arenaWinnerScreen').classList.add('hidden');
+      document.getElementById('arenaActiveStage').classList.remove('hidden');
+      renderArenaQ();
+    }
+    function renderArenaQ() {
+      clearInterval(arenaTimer);
+      if (arenaIdx >= arenaPool.length) {
+        document.getElementById('arenaActiveStage').classList.add('hidden');
+        document.getElementById('arenaWinnerScreen').classList.remove('hidden');
+        const [a, b] = arenaPlayers;
+        document.getElementById('winnerHeadline').textContent = a.score > b.score ? `الفائز: ${a.name} 🏆` : b.score > a.score ? `الفائز: ${b.name} 🏆` : 'تعادل 🤝';
+        document.getElementById('winnerComparison').innerHTML = arenaPlayers.map(p => `<div class="p-3 rounded-2xl bg-white/5"><p class="text-xs font-black">${p.name}</p><p class="text-sm font-black text-emerald-300">${p.score} صح</p></div>`).join('');
+        return;
+      }
+      const p = arenaPlayers[arenaTurn], item = arenaPool[arenaIdx];
+      document.getElementById('scoreP1Label').textContent = arenaPlayers[0].name; document.getElementById('scoreP1Val').textContent = arenaPlayers[0].score;
+      document.getElementById('scoreP2Label').textContent = arenaPlayers[1].name; document.getElementById('scoreP2Val').textContent = arenaPlayers[1].score;
+      document.getElementById('arenaTurnBadge').textContent = `دور: ${p.name}`;
+      document.getElementById('arenaQMeta').textContent = `${item.sub} • ${arenaIdx + 1}/${arenaPool.length}`;
+      document.getElementById('arenaQText').textContent = item.q;
+      document.getElementById('arenaOptions').innerHTML = item.opts.map((o, i) => `<button onclick="answerArena(${i})" class="w-full p-3 rounded-xl bg-white/5 hover:bg-amber-400/20 border border-amber-400/20 text-right text-xs font-bold text-white">${o}</button>`).join('');
+      arenaSec = 15; document.getElementById('arenaTimerVal').textContent = arenaSec;
+      arenaTimer = setInterval(() => { arenaSec--; document.getElementById('arenaTimerVal').textContent = arenaSec; if (arenaSec <= 0) answerArena(-1); }, 1000);
+    }
+    function answerArena(i) {
+      clearInterval(arenaTimer);
+      const item = arenaPool[arenaIdx], p = arenaPlayers[arenaTurn];
+      if (i === item.a) p.score++; else { p.wrong++; recordMistake(item, i); }
+      arenaIdx++; arenaTurn = arenaTurn ? 0 : 1; setTimeout(renderArenaQ, 220);
+    }
+    function resetArena() { clearInterval(arenaTimer); document.getElementById('arenaWinnerScreen').classList.add('hidden'); document.getElementById('arenaLocalSetup').classList.remove('hidden'); }
+    function generateChallengeCode() {
+      const sub = document.getElementById('codeSubjectSelect').value;
+      const pool = collectQuestions(sub).slice(0, 5);
+      if (!pool.length) { showToast('ولّد اختبارًا من الكتاب أولاً'); return; }
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify({ t: sub, q: pool }))));
+      document.getElementById('generatedCodeText').value = encoded;
+      document.getElementById('generatedCodeBox').classList.remove('hidden');
+      document.getElementById('whatsappShareLink').href = `https://wa.me/?text=${encodeURIComponent('تحدّني في ذاكرلي برو:\n' + encoded)}`;
+    }
+    function copyChallengeCode() { const el = document.getElementById('generatedCodeText'); el.select(); document.execCommand('copy'); showToast('تم النسخ'); }
+    function playImportedChallengeCode() {
+      try { const d = JSON.parse(decodeURIComponent(escape(atob(document.getElementById('pasteCodeInput').value.trim())))); launchQuiz(d.q, `تحدي ${d.t || ''}`); }
+      catch { showToast('كود غير صالح'); }
+    }
+
+    // Flashcards
+    let fcList = [], fcIdx = 0;
+    function openFlashcardsModal() {
+      fcList = collectQuestions('الكل').map(q => ({ sub: q.sub, front: q.q, back: q.opts[q.a] }));
+      if (!fcList.length) fcList = [{ sub: 'الكتب', front: 'افتح كتابًا وولّد منه اختبارًا', back: 'تظهر البطاقات هنا تلقائيًا من منهجك' }];
+      fcIdx = 0; renderFlashcard(); document.getElementById('flashcardInner').classList.remove('flipped'); openModal('flashcardsModal');
+    }
+    function stepFlashcard(d) { fcIdx = (fcIdx + d + fcList.length) % fcList.length; document.getElementById('flashcardInner').classList.remove('flipped'); renderFlashcard(); }
+    function renderFlashcard() { const c = fcList[fcIdx]; document.getElementById('fcSubject').textContent = c.sub; document.getElementById('fcFront').textContent = c.front; document.getElementById('fcBack').textContent = c.back; document.getElementById('fcCounter').textContent = `${fcIdx + 1} / ${fcList.length}`; }
+
+    // Planner, Tasks, Pomodoro, Backups
+    function getDaysLeft() { if (!state.examDate) return 42; return Math.max(0, Math.ceil((new Date(state.examDate + 'T00:00:00') - new Date()) / 86400000)); }
+    function saveExamDate(e) { e.preventDefault(); state.examTitle = document.getElementById('examTitleInput').value.trim(); state.examDate = document.getElementById('examDateInput').value; saveState(); renderExam(); closeModal('examModal'); }
+    function renderExam() { const d = getDaysLeft(); document.getElementById('examDaysText').textContent = d > 0 ? `باقي ${d} يومًا` : 'الامتحان اليوم!'; }
+    function openPlannerModal() { renderPlannerList(); openModal('plannerModal'); }
+    function generateAutoPlan() {
+      const days = Math.max(1, parseInt(document.getElementById('plannerDaysInput').value, 10) || getDaysLeft());
+      const plan = [];
+      for (let d = 1; d <= Math.min(days, 28); d++) {
+        const sub = state.selectedSubjects[(d - 1) % state.selectedSubjects.length];
+        plan.push({ id: 'p' + d, day: d, subject: sub, title: `مراجعة كتاب ${sub} (${termLabel()})`, done: false });
+      }
+      state.studyPlan = plan; saveState(); renderPlannerList(); showToast('تم توليد جدول المذاكرة');
+    }
+    function togglePlanItem(idx) { state.studyPlan[idx].done = !state.studyPlan[idx].done; saveState(); renderPlannerList(); }
+    function renderPlannerList() {
+      const b = document.getElementById('plannerListContainer');
+      b.innerHTML = state.studyPlan.length ? state.studyPlan.map((x, idx) => `<button onclick="togglePlanItem(${idx})" class="w-full p-2.5 rounded-xl bg-white/5 flex items-center justify-between text-right text-xs"><span class="font-bold text-amber-300">يوم ${x.day}</span><span class="truncate flex-1 mx-2 ${x.done ? 'line-through text-slate-500' : 'text-white'}">${x.title}</span><i class="fa-solid ${x.done ? 'fa-check text-emerald-400' : 'fa-circle text-slate-600'}"></i></button>`).join('') : `<p class="text-center text-xs text-slate-400">اضغط توليد لتوزيع المواد الأربعة على الأيام المتبقية.</p>`;
+    }
+    function toggleTask(id) { const t = state.tasks.find(x => x.id === id); if (t) t.done = !t.done; saveState(); renderTasks(); }
+    function deleteTask(id) { state.tasks = state.tasks.filter(x => x.id !== id); saveState(); renderTasks(); }
+    function renderTasks() {
+      const total = state.tasks.length, done = state.tasks.filter(t => t.done).length, pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('goalRingCircle').style.strokeDashoffset = 163.36 - (pct / 100) * 163.36;
+      document.getElementById('goalRingText').textContent = pct + '%';
+      document.getElementById('homeTasksList').innerHTML = total ? state.tasks.map(t => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5"><button onclick="toggleTask(${t.id})" class="flex items-center gap-2 text-right flex-1 min-w-0"><i class="fa-solid ${t.done ? 'fa-circle-check text-emerald-400' : 'fa-regular fa-circle text-slate-500'}"></i><span class="text-xs font-bold truncate ${t.done ? 'line-through text-slate-500' : 'text-white'}">${t.text}</span></button><button onclick="deleteTask(${t.id})" class="text-slate-500 hover:text-rose-400"><i class="fa-regular fa-trash-can text-xs"></i></button></div>`).join('') : `<p class="text-xs text-slate-400 text-center py-2">لا توجد مهام بعد.</p>`;
+    }
+    function addTask(e) { e.preventDefault(); state.tasks.unshift({ id: Date.now(), text: document.getElementById('newTaskText').value.trim(), subject: document.getElementById('newTaskSubject').value, done: false }); document.getElementById('newTaskText').value = ''; saveState(); renderTasks(); closeModal('taskModal'); }
+
+    let tMin = 25, tSec = 1500, tId = null;
+    function setTimerMode(m) { tMin = m; resetTimer(); }
+    function toggleTimer() { if (tId) { clearInterval(tId); tId = null; document.getElementById('timerBtn').textContent = 'استكمال'; } else { document.getElementById('timerBtn').textContent = 'إيقاف'; tId = setInterval(() => { if (tSec > 0) { tSec--; document.getElementById('timerText').textContent = `${String(Math.floor(tSec / 60)).padStart(2, '0')}:${String(tSec % 60).padStart(2, '0')}`; } else resetTimer(); }, 1000); } }
+    function resetTimer() { clearInterval(tId); tId = null; tSec = tMin * 60; document.getElementById('timerText').textContent = `${String(tMin).padStart(2, '0')}:00`; document.getElementById('timerBtn').textContent = 'ابدأ'; }
+
+    function exportFullBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'zakerly_pro_backup.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
+    function handleImportBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { state = { ...state, ...JSON.parse(ev.target.result) }; saveState(); renderAll(); showToast('تمت الاستعادة'); } catch { showToast('ملف غير صالح'); } }; r.readAsText(f); e.target.value = ''; }
+    function toggleAnimations() { state.animations = !state.animations; saveState(); renderAll(); }
+    async function confirmResetAll() { localStorage.removeItem(STORAGE_KEY); try { await clearBooksDB(); } catch {} location.reload(); }
+
+    function renderAll() {
+      document.body.classList.toggle('no-anim', !state.animations);
+      document.getElementById('animStatusText').textContent = state.animations ? 'متحركة (مفعّلة)' : 'ثابتة';
+      document.getElementById('greetingTitle').textContent = `أهلاً ${state.name}!`;
+      document.getElementById('greetingSubtitle').textContent = state.specialization;
+      document.getElementById('homeStreak').textContent = state.streak;
+      document.getElementById('profileAvatarLetter').textContent = (state.name || 'أ')[0];
+      document.getElementById('profileNameDisplay').textContent = state.name;
+      document.getElementById('profileTrackDisplay').textContent = state.track;
+      document.getElementById('profileSpecDisplay').textContent = `التخصص: ${state.specialization}`;
+      document.getElementById('profileSubjectsTags').innerHTML = state.selectedSubjects.map(s => `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${s === state.specialization ? 'bg-emerald-400/15 border-emerald-400/35 text-emerald-300' : 'bg-amber-400/15 border-amber-400/25 text-amber-300'}">${s}</span>`).join('');
+
+      const opts = state.selectedSubjects.map(s => `<option value="${s}">${s}</option>`).join('');
+      document.getElementById('newTaskSubject').innerHTML = opts;
+      ['arenaSubjectSelect', 'codeSubjectSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = `<option value="الكل">كل موادي الـ 4</option>` + opts;
+      });
+      document.getElementById('p1NameInput').value = document.getElementById('p1NameInput').value || state.name || 'لاعب 1';
+
+      const qCount = collectQuestions('الكل').length;
+      document.getElementById('arenaPoolNotice').textContent = qCount > 0
+        ? `يتوفر حاليًا ${qCount} سؤال جاهز من كتبك وبنك أخطائك.`
+        : 'ملاحظة: افتح كتابًا وولّد منه اختبارًا لتتوفر أسئلة في التحدي.';
+
+      renderMistakesBadges();
+      renderExam();
+      renderTasks();
+      refreshStoredBooksMeta();
+    }
+
+    // Boot
+    loadState();
+    switchTab('home');
+    if (!state.onboarded) openOnboarding(false);
+    else renderAll();
+    seedBundledBooks(false);
+  </script>
+</body>
+</html>
